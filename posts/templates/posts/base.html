@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Mening blogim{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <a href="{% url 'post_list' %}">Bosh sahifa</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>Mening blogim, 2026</p>
+    </footer>
+</body>
+</html>
+

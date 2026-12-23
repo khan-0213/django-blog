@@ -1,0 +1,16 @@
+{% extends 'posts/base.html' %}
+
+{% block title %}Delete{% endblock %}
+
+{% block content %}
+
+    <h1>Postni o'chirishni hohlaysizmi</h1>
+    <form method="post" action="{% url 'post_delete' post.slug %}">
+        {% csrf_token %}
+        <button type="submit">O'chirish</button>
+    </form>
+    <p>
+        <a href="{% url 'post_detail' post.slug %}">O'rtga qaytish</a>
+    </p>
+
+{% endblock %}

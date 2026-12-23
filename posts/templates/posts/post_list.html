@@ -4,5 +4,23 @@
 
 {% block content %}
     <h1>Postlar ro'yxati</h1>
-    <p>Bu yerda postlar chiqadi.</p>
+    <p>
+        <a href="{% url 'post_create' %}">
+            Yangi post yaratish
+        </a>
+    </p>
+    <ul>
+        {% for post in post_list %}
+            <li>
+                <a href="{% url 'post_detail' post.slug %}">
+                    {{ post.title }}
+                </a><br>
+                {{ post.content|truncatewords:5 }}<br>
+                {{ post.created_at|date:"d.m.Y" }}
+            </li>
+            
+        {% empty %}
+            Postlar hali mavjud emas
+        {% endfor %}
+    </ul>
 {% endblock %}

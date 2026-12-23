@@ -1,0 +1,31 @@
+{% extends 'posts/base.html' %}
+
+{% block title %}
+    {% if post %}
+        Edit
+    {% else %}
+        Create
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <h1>
+        {% if post %}
+            Postni tahrirlash
+        {% else %}
+            Yangi post
+        {% endif %}
+    </h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">
+            {% if post %}
+                Saqlash
+            {% else %}
+                Yaratish
+            {% endif %}
+        </button>
+    </form>
+{% endblock %}

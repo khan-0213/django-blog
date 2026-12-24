@@ -16,6 +16,10 @@
         {{ post.updated_at }}
     </p>
     <p>
+        Muallif: {{ post.author.username.title }}
+    </p>
+    {% if user == post.author %}
+    <p>
         <a href="{% url 'post_edit' post.slug %}">
             Taxrirlash
         </a> | 
@@ -23,6 +27,7 @@
             O'chirish
         </a>
     </p>
+    {% endif %}
     <p>
         <a href="{% url 'post_list' %}">
             Postlar listiga qaytish

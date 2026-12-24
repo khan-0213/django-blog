@@ -1,6 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Post
 from .forms import PostForm
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.http import Http404
 # Create your views here.
 
 
@@ -16,7 +20,9 @@ def post_list(request):
     return render(request, 'posts/post_list.html', context)
 
 def post_detail(request, slug):
-    post = get_object_or_404(Post, slug=slug, is_published=True)
+    post = get_object_or_404(Post, slug=slug)
+    if not post.is_published and post.author != request.user:
+        raise Http404
 
     context = {
         'post':post
@@ -24,12 +30,14 @@ def post_detail(request, slug):
 
     return render(request, 'posts/post_detail.html', context)
 
-
+@login_required
 def post_create(request):
     if request.method == 'POST':
         form = PostForm(request.POST)
         if form.is_valid():
-            form.save()
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
             return redirect('post_list')
     else:
         form = PostForm()
@@ -39,14 +47,16 @@ def post_create(request):
     }
 
     return render(request, 'posts/post_form.html', context)
-
+@login_required
 def post_edit(request, slug):
     post = get_object_or_404(Post, slug=slug)
+    if post.author != request.user:
+        raise PermissionDenied
     if request.method == 'POST':
         form = PostForm(request.POST, instance=post)
         if form.is_valid():
             form.save()
-            return redirect('post_list')
+            return redirect('post_detail', slug=post.slug)
     else:
         form = PostForm(instance=post)
 
@@ -68,6 +78,23 @@ def post_delete(request, slug):
     }
 
     return render(request, 'posts/post_delete.html', context)
+
+
+def register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('login')
+    else:
+        form = UserCreationForm()
+
+    context = {
+        'form':form
+    }
+
+    return render(request, 'registration/register.html', context)
+
 
 
 

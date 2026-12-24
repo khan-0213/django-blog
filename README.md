@@ -4,7 +4,7 @@ Postlar yaratish, postlarni ko'rish, taxrirlash, o'chirish mumkin bo'lgan ilova.
 
 ## Imkoniyatlar
 
-Postlar listini ko'rish, o'z postingizni taxrirlash va o'chirish, yangi post yaratish, login, logout, register qilish mumkin.
+Postlar listini ko'rish, o'z postingizni taxrirlash va o'chirish, yangi post yaratish, login, logout, register qilish mumkin, postga izohlar yozish imkoniyati.
 
 ## Ishga tushirish
 

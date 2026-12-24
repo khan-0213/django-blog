@@ -19,25 +19,42 @@
         Muallif: {{ post.author.username.title }}
     </p>
     {% if user == post.author %}
-    <p>
-        <a href="{% url 'post_edit' post.slug %}">
-            Taxrirlash
-        </a> | 
-        <a href="{% url 'post_delete' post.slug %}">
-            O'chirish
-        </a>
-    </p>
-    <p>Izohlar</p>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Izohni yaratish</button>
-    </form>
+        <p>
+            <a href="{% url 'post_edit' post.slug %}">
+                Taxrirlash
+            </a> | 
+            <a href="{% url 'post_delete' post.slug %}">
+                O'chirish
+            </a>
+        </p>
     {% endif %}
-    <p>
-        Izoh yozish uchun tizimga
-        <a href="{% url 'login' %}">Kiring</a>
-    </p>
+
+    
+        <h3>Izohlar</h3>
+        <ul>
+            {% for comment in comments %}
+                <li>
+                    {{ comment.author.username }}: {{ comment.text }}
+                </li>
+            {% empty %}
+                <li>
+                    Bu postda hali izohlar mavjud emas
+                </li>
+            {% endfor %}
+        </ul>
+    
+    {% if user.is_authenticated %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Izohni yaratish</button>
+        </form>
+    {% else %}
+        <p>
+            Izoh yozish uchun tizimga 
+            <a href="{% url 'login' %}">Kiring</a>
+        </p>
+    {% endif %}
     <p>
         <a href="{% url 'post_list' %}">
             Postlar listiga qaytish

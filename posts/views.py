@@ -32,9 +32,12 @@ def post_detail(request, slug):
         raise Http404
 
     if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect('login')
         form = CommentForm(request.POST)
         if form.is_valid():
             comment = form.save(commit=False)
+            comment.post = post
             comment.author = request.user
             comment.save()
             return redirect('post_detail', slug=post.slug)
@@ -44,7 +47,7 @@ def post_detail(request, slug):
     context = {
         'post':post,
         'form':form,
-        'comments':Comment.objects.all()
+        'comments':post.comments.all()
     }
 
     return render(request, 'posts/post_detail.html', context)

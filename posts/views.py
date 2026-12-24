@@ -1,17 +1,24 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Post
-from .forms import PostForm
+from .models import Post, Comment
+from .forms import PostForm, CommentForm
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
+from django.db.models import Q
 # Create your views here.
 
 
 
 
 def post_list(request):
-    post_list = Post.objects.filter(is_published=True)
+    if request.user.is_authenticated:
+        post_list = Post.objects.filter(
+            Q(is_published=True) | Q(author=request.user)
+        )
+    else:
+        post_list = Post.objects.filter(is_published=True)
+
 
     context = {
         'post_list':post_list
@@ -24,8 +31,20 @@ def post_detail(request, slug):
     if not post.is_published and post.author != request.user:
         raise Http404
 
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.author = request.user
+            comment.save()
+            return redirect('post_detail', slug=post.slug)
+    else:
+        form = CommentForm()
+
     context = {
-        'post':post
+        'post':post,
+        'form':form,
+        'comments':Comment.objects.all()
     }
 
     return render(request, 'posts/post_detail.html', context)
@@ -67,8 +86,11 @@ def post_edit(request, slug):
 
     return render(request, 'posts/post_form.html', context)
 
+@login_required
 def post_delete(request, slug):
     post = get_object_or_404(Post, slug=slug)
+    if post.author != request.user:
+        raise PermissionDenied
     if request.method == 'POST':
         post.delete()
         return redirect('post_list')

@@ -27,7 +27,17 @@
             O'chirish
         </a>
     </p>
+    <p>Izohlar</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Izohni yaratish</button>
+    </form>
     {% endif %}
+    <p>
+        Izoh yozish uchun tizimga
+        <a href="{% url 'login' %}">Kiring</a>
+    </p>
     <p>
         <a href="{% url 'post_list' %}">
             Postlar listiga qaytish
